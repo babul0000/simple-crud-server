@@ -27,7 +27,7 @@ const run = async () => {
         const userCollection = db.collection('users');
         // const userCollection = db.collections('users');
 
-// normal data fetch korar jonno ata use kora hyche
+        // normal data fetch korar jonno ata use kora hyche
 
         app.get('/users', async (req, res) => {
             const cursor = userCollection.find();
@@ -36,7 +36,7 @@ const run = async () => {
         })
 
         // details a click korle kichu hobe new akta page a cole jabe sey jonno at function ta lekha hyche 
-        app.get('/users/:id', async(req, res) => {
+        app.get('/users/:id', async (req, res) => {
             const id = req.params.id;
             const query = {
                 _id: new ObjectId(id)
@@ -46,6 +46,41 @@ const run = async () => {
 
             res.send(user)
         })
+
+// notun data create korar jonno ay seytem use kora hoy
+
+        app.post('/users', async(req, res) => {
+            const newUser = req.body;
+            const result = await userCollection.insertOne(newUser)
+            res.send(result);
+        })
+
+        // delete korar jonno ay function ta lekha hyche 
+
+
+        app.delete('/users/:id', async (req, res) => {
+            try {
+                const id = req.params.id;
+
+                // ১. প্রথমে সরাসরি String হিসেবে ডিলিট করার চেষ্টা করুন
+                // আপনার বর্তমান ডেটাবেস ফরম্যাট অনুযায়ী এটি কাজ করার কথা
+                let result = await userCollection.deleteOne({ _id: id });
+
+                // ২. যদি ডিলিট না হয় (deletedCount: 0), তবে ObjectId হিসেবে চেষ্টা করুন
+                if (result.deletedCount === 0) {
+                    // আইডি ভ্যালিড কি না চেক করে ObjectId তে রূপান্তর
+                    if (ObjectId.isValid(id)) {
+                        result = await userCollection.deleteOne({ _id: new ObjectId(id) });
+                    }
+                }
+
+                console.log(`Delete attempt for ID: ${id}, Result:`, result);
+                res.send(result);
+            } catch (error) {
+                console.error("Delete Error:", error);
+                res.status(500).send({ message: "Server error", error: error.message });
+            }
+        });
 
 
 
